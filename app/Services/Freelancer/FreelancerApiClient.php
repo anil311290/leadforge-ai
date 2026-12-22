@@ -15,6 +15,7 @@ class FreelancerApiClient
 {
     protected string $baseUrl;
     protected string $token;
+    protected ?int $bidderId = null;
 
     public function __construct(protected FreelancerAccount $account)
     {
@@ -89,7 +90,8 @@ class FreelancerApiClient
      */
     public function placeBid(int $projectId, float $amount, int $periodDays, string $description): array
     {
-        $bidderId = (int) ($this->getSelfUser()['id'] ?? 0);
+        $this->bidderId ??= (int) ($this->getSelfUser()['id'] ?? 0);
+        $bidderId = $this->bidderId;
 
         $response = $this->request()->post('/api/projects/0.1/bids/', [
             'project_id' => $projectId,

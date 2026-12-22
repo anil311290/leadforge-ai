@@ -57,7 +57,7 @@ class AiClient
         }
 
         $payload = [
-            'model' => $this->model,
+            'model' => ($options['model'] ?? null) ?: $this->model,
             'messages' => [
                 ['role' => 'system', 'content' => $system . "\nReturn valid json matching the requested response format."],
                 ['role' => 'user', 'content' => $prompt],

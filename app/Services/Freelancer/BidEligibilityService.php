@@ -24,6 +24,16 @@ class BidEligibilityService
         // because it doesn't literally repeat the keyword in the free-text fields.
         $text = mb_strtolower($title.' '.$description.' '.$jobNames);
 
+        // Freelancer rejects these bids anyway ("project is in a different language",
+        // "you need to be within 150kms"), so don't spend a proposal or a bid on them.
+        $language = mb_strtolower((string) ($project['language'] ?? ''));
+        if ($language !== '' && $language !== 'en') {
+            return [false, "project language: {$language}"];
+        }
+        if (! empty($project['local'])) {
+            return [false, 'local job (requires being near the client)'];
+        }
+
         $exclude = array_map('mb_strtolower', $account->exclude_keywords ?: (array) FreelancerSettings::get('default_exclude_keywords', []));
         foreach ($exclude as $keyword) {
             if ($keyword !== '' && str_contains($text, $keyword)) {

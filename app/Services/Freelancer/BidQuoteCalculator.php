@@ -9,7 +9,7 @@ class BidQuoteCalculator
     /**
      * Return a practical quote from the client's published budget range.
      * The 80% floor prevents bidding at the lower edge of a range, while
-     * rounding keeps the amount valid and easy to discuss with the client.
+     * rounding keeps the amount a round number (1200, not 1205).
      */
     public function calculate(array $project, float $budgetMin, float $budgetMax, FreelancerAccount $account, string $currencyCode = ''): array
     {
@@ -17,7 +17,7 @@ class BidQuoteCalculator
         $hasPublishedBudget = $budgetMin > 0 || $budgetMax > 0;
         $ceiling = $hasPublishedBudget ? max($budgetMax, $budgetMin) : max($defaultAmount, 5);
         $floor = $hasPublishedBudget
-            ? max($budgetMin, ($ceiling * 0.80) + 0.01)
+            ? max($budgetMin, $ceiling * 0.80)
             : max($defaultAmount, 5);
         $amount = $this->roundUpToFive($floor);
         $internalCost = $this->roundUpToFive(max($ceiling * 1.20, $amount * 1.25));
